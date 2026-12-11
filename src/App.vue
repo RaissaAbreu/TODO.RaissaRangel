@@ -1,8 +1,22 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
+import CatLogo from '@/components/CatLogo.vue'
 </script>
 
 <template>
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Navegação principal">
+      <RouterLink to="/" class="brand">
+        <CatLogo :size="40" />
+        <span>Todo List</span>
+      </RouterLink>
+      <div class="links">
+        <RouterLink to="/">Tarefas</RouterLink>
+        <RouterLink to="/board">Painel</RouterLink>
+        <RouterLink to="/profile">Perfil</RouterLink>
+      </div>
+    </nav>
+  </header>
   <main class="container">
     <RouterView />
   </main>
@@ -10,10 +24,58 @@ import { RouterView } from 'vue-router'
 </template>
 
 <style scoped>
-.container {
-  max-width: 640px;
+.nav-wrap {
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.nav {
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 32px 16px 16px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  gap: 6px;
+}
+
+.links a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.links a:hover {
+  background: var(--surface);
+}
+
+.links a.router-link-exact-active {
+  background: var(--lilac);
+  color: #4a3f5c;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 16px 16px;
 }
 
 .footer {

@@ -135,3 +135,109 @@ button {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Campos de formulário */
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+select.input,
+input.input {
+  height: 44px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.field .input {
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1.5px solid var(--border);
+}
+
+/* Etiquetas de prioridade, prazo e situação */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4a3f5c;
+  white-space: nowrap;
+}
+
+.prio-low {
+  background: var(--blue);
+}
+
+.prio-medium {
+  background: var(--lemon);
+}
+
+.prio-high {
+  background: var(--peach);
+}
+
+.prio-urgent {
+  background: var(--pink-deep);
+  color: #fff;
+}
+
+.badge-date {
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--border);
+}
+
+.badge-overdue {
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+
+.error-box {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

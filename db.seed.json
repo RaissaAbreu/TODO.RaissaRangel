@@ -1,8 +1,40 @@
 {
   "todos": [
-    { "id": 1, "title": "Configurar o projeto Vue com TypeScript", "completed": true },
-    { "id": 2, "title": "Criar a store de tarefas com Pinia", "completed": true },
-    { "id": 3, "title": "Escrever os testes da store", "completed": false }
+    {
+      "id": 1,
+      "title": "Configurar o projeto Vue com TypeScript",
+      "status": "done",
+      "priority": "high",
+      "dueDate": "2026-12-05"
+    },
+    {
+      "id": 2,
+      "title": "Criar a store de tarefas com Pinia",
+      "status": "done",
+      "priority": "medium",
+      "dueDate": "2026-12-08"
+    },
+    {
+      "id": 3,
+      "title": "Escrever os testes da store",
+      "status": "doing",
+      "priority": "high",
+      "dueDate": "2026-12-12"
+    },
+    {
+      "id": 4,
+      "title": "Revisar o visual do painel",
+      "status": "todo",
+      "priority": "low",
+      "dueDate": null
+    },
+    {
+      "id": 5,
+      "title": "Entregar o projeto final",
+      "status": "todo",
+      "priority": "urgent",
+      "dueDate": "2026-12-15"
+    }
   ],
   "user": {
     "name": "Raíssa Rangel",

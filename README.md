@@ -3,8 +3,13 @@
 Projeto final: aplicação de gerenciamento de tarefas feita com **Vue 3**, **TypeScript**,
 **Pinia**, **Vue Router**, **Vitest** e **json-server**.
 
-- Criar, listar, concluir e apagar tarefas (CRUD)
-- Página de perfil com dados do usuário e estatísticas reais das tarefas
+- Criar, listar, editar e apagar tarefas (CRUD)
+- **Situação** de cada tarefa: A fazer, Em andamento ou Concluída
+- **Prioridade**: Baixa, Média, Alta ou Urgente, cada uma com uma cor
+- **Prazo** opcional, com aviso de tarefa **atrasada**
+- **Ordenação** escolhida na tela: por prazo ou por prioridade
+- **Painel** com uma coluna para cada situação e botões para mover as tarefas
+- Página de perfil com dados do usuário **editáveis** e estatísticas reais das tarefas
 - Estado centralizado com Pinia, com carregamento e tratamento de erros
 - API REST simulada com json-server (dados salvos no `db.json`)
 - Testes unitários da store, com a API "mockada"
@@ -74,16 +79,21 @@ db.json                  # "banco de dados" do json-server (tarefas + perfil)
 db.seed.json             # cópia dos dados iniciais (usada pelo reset-db)
 src/
   api.ts                 # endereço da API
-  types/todo.ts          # tipos TypeScript (Todo, User)
-  stores/todo.ts         # store Pinia das tarefas (CRUD, loading, erros)
-  stores/user.ts         # store Pinia do perfil
-  components/TodoList.vue     # página principal
-  components/UserProfile.vue  # página de perfil
+  types/todo.ts          # tipos TypeScript (Todo, User, situação, prioridade)
+  utils/todo.ts          # rótulos, ordenação, datas e cálculo de atraso
+  stores/todo.ts         # store Pinia das tarefas (CRUD, loading, erros, ordenação)
+  stores/user.ts         # store Pinia do perfil (buscar, editar e validar)
+  components/TodoList.vue     # página principal (formulário + lista)
+  components/TodoItem.vue     # uma tarefa da lista (situação, edição, apagar)
+  components/TaskBoard.vue    # página do painel (3 colunas)
+  components/UserProfile.vue  # página de perfil (com edição)
   components/CatLogo.vue      # logo da gatinha (SVG)
-  router/index.ts        # rotas: "/" e "/profile"
+  router/index.ts        # rotas: "/", "/board" e "/profile"
   App.vue                # componente raiz com <RouterView />
   assets/main.css        # cores e estilos globais
-tests/todo.test.ts       # testes da store
+tests/todo.test.ts       # testes da store de tarefas
+tests/user.test.ts       # testes da store do perfil
+tests/utils.test.ts      # testes de ordenação, datas e atraso
 ```
 
 ## Endpoints da API
@@ -92,9 +102,26 @@ tests/todo.test.ts       # testes da store
 | --- | --- | --- |
 | GET | `/todos` | Lista as tarefas |
 | POST | `/todos` | Cria uma tarefa |
-| PATCH | `/todos/:id` | Atualiza (marca como concluída) |
+| PATCH | `/todos/:id` | Atualiza (situação, título, prioridade, prazo) |
 | DELETE | `/todos/:id` | Apaga uma tarefa |
 | GET | `/user` | Dados do perfil |
+| PUT | `/user` | Salva os dados do perfil |
+
+## Formato de uma tarefa
+
+```json
+{
+  "id": 1,
+  "title": "Entregar o projeto final",
+  "status": "todo",
+  "priority": "urgent",
+  "dueDate": "2026-12-15"
+}
+```
+
+- `status`: `todo` (A fazer), `doing` (Em andamento) ou `done` (Concluída)
+- `priority`: `low` (Baixa), `medium` (Média), `high` (Alta) ou `urgent` (Urgente)
+- `dueDate`: data no formato AAAA-MM-DD, ou `null` para tarefa sem prazo
 
 ## Problemas comuns
 

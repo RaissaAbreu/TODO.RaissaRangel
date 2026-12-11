@@ -16,6 +16,11 @@ const router = createRouter({
       component: () => import('@/components/UserProfile.vue'),
     },
     {
+      path: '/board',
+      name: 'board',
+      component: () => import('@/components/TaskBoard.vue'),
+    },
+    {
       // Qualquer endereço desconhecido volta para a lista
       path: '/:pathMatch(.*)*',
       redirect: '/',

@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import { API_URL } from '@/api'
-import type { NewTodo, Todo } from '@/types/todo'
+import type { NewTodo, SortBy, Todo, TodoChanges, TodoPriority, TodoStatus } from '@/types/todo'
+import { isOverdue, sortTodos } from '@/utils/todo'
 
 interface TodoState {
   todos: Todo[]
   loading: boolean
   error: string | null
+  sortBy: SortBy
 }
 
 /** Faz a requisição e lança um erro se a resposta não for 2xx. */
@@ -31,12 +33,24 @@ export const useTodoStore = defineStore('todo', {
     todos: [],
     loading: false,
     error: null,
+    sortBy: 'dueDate',
   }),
 
   getters: {
     total: (state) => state.todos.length,
-    completedCount: (state) => state.todos.filter((t) => t.completed).length,
-    pendingCount: (state) => state.todos.filter((t) => !t.completed).length,
+    todoCount: (state) => state.todos.filter((t) => t.status === 'todo').length,
+    doingCount: (state) => state.todos.filter((t) => t.status === 'doing').length,
+    completedCount: (state) => state.todos.filter((t) => t.status === 'done').length,
+    pendingCount: (state) => state.todos.filter((t) => t.status !== 'done').length,
+    overdueCount: (state) => state.todos.filter((t) => isOverdue(t)).length,
+    /** Lista ordenada conforme o critério escolhido na tela. */
+    sortedTodos: (state) => sortTodos(state.todos, state.sortBy),
+    /** Tarefas de uma situação, já ordenadas (usado no painel). */
+    byStatus: (state) => (status: TodoStatus) =>
+      sortTodos(
+        state.todos.filter((t) => t.status === status),
+        state.sortBy,
+      ),
   },
 
   actions: {
@@ -53,37 +67,56 @@ export const useTodoStore = defineStore('todo', {
       }
     },
 
-    /** Cria uma nova tarefa. Ignora títulos vazios. */
-    async addTodo(title: string) {
+    /** Cria uma nova tarefa. Ignora títulos vazios. Retorna true se deu certo. */
+    async addTodo(
+      title: string,
+      priority: TodoPriority = 'medium',
+      dueDate: string | null = null,
+    ): Promise<boolean> {
       const clean = title.trim()
-      if (!clean) return
+      if (!clean) return false
       this.error = null
       try {
-        const body: NewTodo = { title: clean, completed: false }
+        const body: NewTodo = { title: clean, status: 'todo', priority, dueDate: dueDate || null }
         const created = await request<Todo>('/todos', {
           method: 'POST',
           body: JSON.stringify(body),
         })
         this.todos.push(created)
+        return true
       } catch (e) {
         this.error = `Não foi possível adicionar a tarefa. ${toMessage(e)}`
+        return false
       }
     },
 
-    /** Marca ou desmarca uma tarefa como concluída. */
-    async toggleTodo(id: number) {
+    /** Altera campos de uma tarefa (título, situação, prioridade, prazo). */
+    async updateTodo(id: number, changes: TodoChanges): Promise<boolean> {
       const todo = this.todos.find((t) => t.id === id)
-      if (!todo) return
+      if (!todo) return false
+      const body: TodoChanges = { ...changes }
+      if (body.title !== undefined) {
+        body.title = body.title.trim()
+        if (!body.title) return false
+      }
+      if (body.dueDate !== undefined) body.dueDate = body.dueDate || null
       this.error = null
       try {
         const updated = await request<Todo>(`/todos/${id}`, {
           method: 'PATCH',
-          body: JSON.stringify({ completed: !todo.completed }),
+          body: JSON.stringify(body),
         })
-        todo.completed = updated.completed
+        Object.assign(todo, updated)
+        return true
       } catch (e) {
         this.error = `Não foi possível atualizar a tarefa. ${toMessage(e)}`
+        return false
       }
+    },
+
+    /** Muda a situação (A fazer, Em andamento, Concluída). */
+    setStatus(id: number, status: TodoStatus) {
+      return this.updateTodo(id, { status })
     },
 
     /** Apaga uma tarefa. */

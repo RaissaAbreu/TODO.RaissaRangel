@@ -1,80 +1,94 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useTodoStore } from '@/stores/todo'
-import CatLogo from '@/components/CatLogo.vue'
+import type { TodoPriority } from '@/types/todo'
+import { PRIORITY_OPTIONS } from '@/utils/todo'
+import TodoItem from '@/components/TodoItem.vue'
 
 const store = useTodoStore()
-const newTitle = ref('')
+const form = reactive({ title: '', priority: 'medium' as TodoPriority, dueDate: '' })
 
 onMounted(() => {
   store.fetchTodos()
 })
 
 async function handleAdd() {
-  await store.addTodo(newTitle.value)
-  if (!store.error) newTitle.value = ''
+  const ok = await store.addTodo(form.title, form.priority, form.dueDate || null)
+  if (ok) {
+    form.title = ''
+    form.priority = 'medium'
+    form.dueDate = ''
+  }
 }
 </script>
 
 <template>
   <section class="page">
     <header class="top">
-      <div class="brand">
-        <CatLogo :size="56" />
-        <div>
-          <h1>Minhas tarefas</h1>
-          <p class="subtitle">{{ store.pendingCount }} pendente(s) de {{ store.total }}</p>
-        </div>
+      <div>
+        <h1>Minhas tarefas</h1>
+        <p class="subtitle">
+          {{ store.pendingCount }} pendente(s) de {{ store.total }}
+          <span v-if="store.overdueCount" class="late">· {{ store.overdueCount }} atrasada(s)</span>
+        </p>
       </div>
-      <RouterLink to="/profile" class="btn btn-soft">Meu perfil</RouterLink>
+      <div class="top-links">
+        <RouterLink to="/board" class="btn btn-soft">Ver painel</RouterLink>
+        <RouterLink to="/profile" class="btn btn-soft">Meu perfil</RouterLink>
+      </div>
     </header>
 
     <div class="card">
       <form class="add-form" @submit.prevent="handleAdd">
-        <label for="new-todo" class="sr-only">Nova tarefa</label>
-        <input
-          id="new-todo"
-          v-model="newTitle"
-          type="text"
-          placeholder="O que você precisa fazer?"
-          maxlength="120"
-          autocomplete="off"
-        />
-        <button type="submit" class="btn btn-primary" :disabled="!newTitle.trim()">
+        <label class="field title-field">
+          Nova tarefa
+          <input
+            v-model="form.title"
+            class="input"
+            type="text"
+            placeholder="O que você precisa fazer?"
+            maxlength="120"
+            autocomplete="off"
+          />
+        </label>
+        <label class="field">
+          Prioridade
+          <select v-model="form.priority" class="input">
+            <option v-for="o in PRIORITY_OPTIONS" :key="o.value" :value="o.value">
+              {{ o.label }}
+            </option>
+          </select>
+        </label>
+        <label class="field">
+          Prazo (opcional)
+          <input v-model="form.dueDate" class="input" type="date" />
+        </label>
+        <button type="submit" class="btn btn-primary" :disabled="!form.title.trim()">
           Adicionar
         </button>
       </form>
 
-      <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
+      <div class="toolbar">
+        <label class="sort">
+          Ordenar por:
+          <select v-model="store.sortBy" class="input">
+            <option value="dueDate">Prazo</option>
+            <option value="priority">Prioridade</option>
+          </select>
+        </label>
+      </div>
+
+      <p v-if="store.error" class="error-box" role="alert">{{ store.error }}</p>
 
       <p v-if="store.loading" class="status">Carregando tarefas…</p>
 
-      <p v-else-if="store.total === 0 && !store.error" class="status empty">
+      <p v-else-if="store.total === 0 && !store.error" class="status">
         Nenhuma tarefa ainda. Que tal adicionar a primeira? 🐾
       </p>
 
       <ul v-else class="list">
-        <li
-          v-for="todo in store.todos"
-          :key="todo.id"
-          class="item"
-          :class="{ done: todo.completed }"
-        >
-          <label class="check">
-            <input type="checkbox" :checked="todo.completed" @change="store.toggleTodo(todo.id)" />
-            <span class="box" aria-hidden="true"></span>
-            <span class="title">{{ todo.title }}</span>
-          </label>
-          <button
-            class="delete"
-            type="button"
-            :aria-label="`Apagar tarefa ${todo.title}`"
-            @click="store.deleteTodo(todo.id)"
-          >
-            ✕
-          </button>
-        </li>
+        <TodoItem v-for="todo in store.sortedTodos" :key="todo.id" :todo="todo" />
       </ul>
     </div>
   </section>
@@ -82,6 +96,8 @@ async function handleAdd() {
 
 <style scoped>
 .page {
+  max-width: 760px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -95,12 +111,6 @@ async function handleAdd() {
   gap: 12px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 h1 {
   margin: 0;
   font-size: 1.6rem;
@@ -111,32 +121,51 @@ h1 {
   color: var(--ink-soft);
 }
 
-.add-form {
-  display: flex;
-  gap: 10px;
-}
-
-.add-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 16px;
-  border: 1.5px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.add-form input:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.error {
-  margin: 16px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--error-bg);
+.late {
   color: var(--error);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.top-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.add-form > .btn {
+  align-self: end;
+  height: 44px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0 12px;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.sort .input {
+  width: auto;
+  padding: 6px 10px;
+}
+
+.error-box {
+  margin-bottom: 12px;
 }
 
 .status {
@@ -147,106 +176,21 @@ h1 {
 
 .list {
   list-style: none;
-  margin: 18px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border-left: 5px solid var(--lilac-deep);
-  transition: background 0.2s;
-}
-
-.item.done {
-  background: var(--done-bg);
-  border-left-color: var(--aqua-deep);
-}
-
-.check {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  min-width: 0;
-}
-
-.check input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.box {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  border: 2px solid var(--lilac-deep);
-  display: grid;
-  place-items: center;
-}
-
-.check input:checked + .box {
-  background: var(--aqua-deep);
-  border-color: var(--aqua-deep);
-}
-
-.check input:checked + .box::after {
-  content: '✓';
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.check input:focus-visible + .box {
-  outline: 3px solid var(--lilac-deep);
-  outline-offset: 2px;
-}
-
-.title {
-  overflow-wrap: anywhere;
-}
-
-.done .title {
-  text-decoration: line-through;
-  color: var(--ink-soft);
-}
-
-.delete {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-soft);
-}
-
-.delete:hover {
-  background: var(--pink);
-  color: #4a3f5c;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .add-form {
-    flex-direction: column;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .title-field,
+  .add-form .btn {
+    grid-column: 1 / -1;
   }
 }
 </style>
