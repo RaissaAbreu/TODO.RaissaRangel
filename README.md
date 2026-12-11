@@ -15,6 +15,36 @@ Projeto final: aplicação de gerenciamento de tarefas feita com **Vue 3**, **Ty
 - Testes unitários da store, com a API "mockada"
 - Visual pastel com tema claro/escuro automático (segue o sistema)
 
+## 📸 Telas do projeto
+
+### Lista de tarefas
+
+Tarefas com prioridade, prazo e situação. As concluídas ficam no fim, e a tarefa com prazo vencido aparece como **Atrasada**.
+
+| Tema claro                                                          | Tema escuro                                                           |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![Lista de tarefas no tema claro](docs/screenshots/lista-claro.png) | ![Lista de tarefas no tema escuro](docs/screenshots/lista-escuro.png) |
+
+### Criar uma tarefa
+
+Escreva o título, escolha a prioridade e, se quiser, um prazo.
+
+![Formulário de nova tarefa preenchido](docs/screenshots/criar-tarefa.png)
+
+### Editar uma tarefa
+
+O botão ✎ permite mudar o título, a prioridade e o prazo de uma tarefa já criada.
+
+![Tarefa em modo de edição](docs/screenshots/editar-tarefa.png)
+
+### Painel
+
+Uma coluna para cada situação. Os botões com setas movem a tarefa entre as colunas.
+
+| Tema claro                                                 | Tema escuro                                                  |
+| ---------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Painel no tema claro](docs/screenshots/painel-claro.png) | ![Painel no tema escuro](docs/screenshots/painel-escuro.png) |
+
 ## 1. Instalar o Node.js (só na primeira vez)
 
 Abra o terminal e digite:
@@ -45,10 +75,10 @@ npm run dev:all
 
 Isso liga dois servidores ao mesmo tempo:
 
-| Servidor | Endereço | O que é |
-| --- | --- | --- |
-| `vue` | http://localhost:5173 | A aplicação (abra no navegador) |
-| `api` | http://localhost:3000 | A API do json-server (`/todos` e `/user`) |
+| Servidor | Endereço              | O que é                                   |
+| -------- | --------------------- | ----------------------------------------- |
+| `vue`    | http://localhost:5173 | A aplicação (abra no navegador)           |
+| `api`    | http://localhost:3000 | A API do json-server (`/todos` e `/user`) |
 
 Para parar, aperte `Ctrl + C` no terminal.
 
@@ -60,17 +90,17 @@ npm run test:unit
 
 ## Todos os scripts
 
-| Comando | O que faz |
-| --- | --- |
-| `npm run dev` | Só o servidor do Vue |
-| `npm run server` | Só o json-server (banco de dados) |
-| `npm run dev:all` | Os dois ao mesmo tempo |
-| `npm run test:unit` | Roda os testes uma vez |
-| `npm run test:watch` | Roda os testes e repete a cada alteração |
-| `npm run build` | Checa os tipos e gera a versão final em `dist/` |
-| `npm run lint` | Procura problemas no código |
-| `npm run format` | Formata o código com Prettier |
-| `npm run reset-db` | Volta o `db.json` para os dados iniciais |
+| Comando              | O que faz                                       |
+| -------------------- | ----------------------------------------------- |
+| `npm run dev`        | Só o servidor do Vue                            |
+| `npm run server`     | Só o json-server (banco de dados)               |
+| `npm run dev:all`    | Os dois ao mesmo tempo                          |
+| `npm run test:unit`  | Roda os testes uma vez                          |
+| `npm run test:watch` | Roda os testes e repete a cada alteração        |
+| `npm run build`      | Checa os tipos e gera a versão final em `dist/` |
+| `npm run lint`       | Procura problemas no código                     |
+| `npm run format`     | Formata o código com Prettier                   |
+| `npm run reset-db`   | Volta o `db.json` para os dados iniciais        |
 
 ## Estrutura
 
@@ -98,14 +128,14 @@ tests/utils.test.ts      # testes de ordenação, datas e atraso
 
 ## Endpoints da API
 
-| Método | Rota | Ação |
-| --- | --- | --- |
-| GET | `/todos` | Lista as tarefas |
-| POST | `/todos` | Cria uma tarefa |
-| PATCH | `/todos/:id` | Atualiza (situação, título, prioridade, prazo) |
-| DELETE | `/todos/:id` | Apaga uma tarefa |
-| GET | `/user` | Dados do perfil |
-| PUT | `/user` | Salva os dados do perfil |
+| Método | Rota         | Ação                                           |
+| ------ | ------------ | ---------------------------------------------- |
+| GET    | `/todos`     | Lista as tarefas                               |
+| POST   | `/todos`     | Cria uma tarefa                                |
+| PATCH  | `/todos/:id` | Atualiza (situação, título, prioridade, prazo) |
+| DELETE | `/todos/:id` | Apaga uma tarefa                               |
+| GET    | `/user`      | Dados do perfil                                |
+| PUT    | `/user`      | Salva os dados do perfil                       |
 
 ## Formato de uma tarefa
 
