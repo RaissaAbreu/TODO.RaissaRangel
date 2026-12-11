@@ -1,0 +1,137 @@
+/* Paleta pastel inspirada no Planner Rah */
+:root {
+  --pink: #f8c8dc;
+  --pink-deep: #e79bbe;
+  --blue: #bfdff6;
+  --blue-deep: #86bee6;
+  --aqua: #b2eada;
+  --aqua-deep: #6fcfb3;
+  --lilac: #dccbf5;
+  --lilac-deep: #a98bd9;
+  --peach: #ffd9c2;
+  --lemon: #fff0b3;
+
+  --bg: #fffafc;
+  --card: #ffffff;
+  --surface: #f8f2fa;
+  --ink: #4a3f5c;
+  --ink-soft: #7c7090;
+  --border: #e6ddee;
+  --outline: #cbbfd9;
+  --primary: #a98bd9;
+  --on-primary: #ffffff;
+  --error: #d9667f;
+  --error-bg: #fde8ee;
+  --done-bg: #eefaf5;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow: 0 6px 24px rgba(169, 139, 217, 0.18);
+  color-scheme: light;
+}
+
+/* Tema escuro: fundo grafite-roxo, mantendo os tons pastel */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1a24;
+    --card: #2a2432;
+    --surface: #26212d;
+    --ink: #ede6f3;
+    --ink-soft: #b9aec8;
+    --border: #3e3648;
+    --outline: #6e6380;
+    --primary: #cdb6f2;
+    --on-primary: #2e2540;
+    --error: #f2a3b5;
+    --error-bg: #4a2532;
+    --done-bg: #24352f;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    'Nunito',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lilac-deep);
+  outline-offset: 2px;
+}
+
+/* Componentes reutilizáveis */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.1s,
+    filter 0.15s;
+}
+
+.btn:hover {
+  filter: brightness(1.05);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-soft {
+  background: var(--lilac);
+  color: #4a3f5c;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

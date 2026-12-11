@@ -1,0 +1,14 @@
+{
+  "todos": [
+    { "id": 1, "title": "Configurar o projeto Vue com TypeScript", "completed": true },
+    { "id": 2, "title": "Criar a store de tarefas com Pinia", "completed": true },
+    { "id": 3, "title": "Escrever os testes da store", "completed": false }
+  ],
+  "user": {
+    "name": "Raíssa Rangel",
+    "email": "raissarangel@hotmail.com",
+    "course": "Análise e Desenvolvimento de Sistemas",
+    "institution": "FGV",
+    "bio": "Advogada estudando programação e IA"
+  }
+}
